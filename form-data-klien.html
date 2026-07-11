@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="id" id="htmlRoot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Isi Data Undangan Pernikahan — Doffamine Card</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ivory:#faf6ef; --paper:#fffdf9; --ink:#2b2620; --taupe:#8c8172;
+    --gold:#b9985a; --gold-soft:#e6d8bb; --line:#e4dccb; --muted:#9a9080;
+    --green:#2fae60; --red:#c0392b;
+  }
+  body{font-family:'Jost',sans-serif;background:var(--ivory);color:var(--ink);min-height:100vh;padding:2.5rem 1.2rem 5rem}
+  .wrap{max-width:640px;margin:0 auto}
+
+  /* LANGUAGE SWITCHER */
+  .lang-bar{display:flex;justify-content:center;margin-bottom:1.6rem}
+  .lang-select{
+    padding:.55rem 1rem;border:1px solid var(--gold);border-radius:20px;background:var(--paper);
+    color:var(--ink);font-family:'Jost',sans-serif;font-size:.78rem;font-weight:500;cursor:pointer;outline:none;
+    appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23b9985a'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.2rem;
+  }
+
+  .head{text-align:center;margin-bottom:2.4rem}
+  .head .eyebrow{font-size:.65rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:.6rem}
+  .head h1{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:2rem;color:var(--ink);margin-bottom:.5rem}
+  .head p{font-size:.8rem;color:var(--taupe);max-width:440px;margin:0 auto;line-height:1.6}
+  .invoice-tag{
+    display:inline-block;margin-top:1rem;padding:.35rem 1rem;border:1px solid var(--gold);
+    border-radius:20px;font-size:.68rem;letter-spacing:.1em;color:var(--gold);background:var(--gold-soft);
+    font-weight:500;
+  }
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-bottom:1.4rem;overflow:hidden}
+  .card-head{padding:1rem 1.4rem;border-bottom:1px solid var(--line);font-size:.85rem;font-weight:500;display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+  .card-head .left{display:flex;align-items:center;gap:.6rem}
+  .card-head .n{width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;font-size:.68rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .badge{font-size:.62rem;padding:.15rem .55rem;border-radius:4px;background:var(--gold-soft);color:var(--gold);font-weight:500}
+  .card-body{padding:1.3rem 1.4rem}
+  .card-sub{font-size:.72rem;color:var(--taupe);margin:-.5rem 0 1rem}
+
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .fg{margin-bottom:1rem}
+  .fg label{display:block;font-size:.68rem;letter-spacing:.05em;color:var(--taupe);margin-bottom:.4rem;font-weight:500}
+  .fg input,.fg textarea{
+    width:100%;padding:.65rem .8rem;border:1px solid var(--line);border-radius:6px;
+    background:var(--ivory);font-family:'Jost',sans-serif;font-size:.85rem;color:var(--ink);outline:none;
+    transition:border-color .2s;
+  }
+  .fg input:focus,.fg textarea:focus{border-color:var(--gold)}
+  .fg textarea{resize:vertical;min-height:60px}
+  .quote-box textarea{min-height:80px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem}
+  .hint{font-size:.66rem;color:var(--muted);margin-top:.3rem}
+
+  .entry{border:1px dashed var(--line);border-radius:8px;padding:1rem 1rem .2rem;margin-bottom:1rem;position:relative;background:var(--ivory)}
+  .entry-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+  .entry-label{font-size:.7rem;font-weight:500;color:var(--gold);letter-spacing:.03em}
+  .remove-entry{background:none;border:none;color:var(--muted);font-size:.9rem;cursor:pointer;padding:.1rem .4rem;line-height:1;border-radius:4px;transition:color .15s,background .15s}
+  .remove-entry:hover{color:var(--red);background:#fdecec}
+
+  .add-btn{
+    width:100%;padding:.65rem;border:1px dashed var(--gold);background:transparent;color:var(--gold);
+    border-radius:6px;font-family:'Jost',sans-serif;font-size:.76rem;font-weight:500;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:.4rem;transition:all .2s;margin-top:.2rem
+  }
+  .add-btn:hover{background:var(--gold-soft)}
+
+  /* PHOTO LIST */
+  .photo-list{display:flex;flex-direction:column;gap:.6rem;margin-bottom:.4rem}
+  .photo-row{
+    display:flex;align-items:center;gap:.8rem;border:1px solid var(--line);border-radius:8px;
+    padding:.5rem;background:var(--ivory);transition:border-color .2s;
+  }
+  .photo-row.filled{border-color:var(--gold)}
+  .photo-thumb{
+    width:56px;height:56px;flex-shrink:0;border-radius:6px;border:2px dashed var(--line);
+    position:relative;overflow:hidden;cursor:pointer;background:var(--paper);
+  }
+  .photo-row.filled .photo-thumb{border-style:solid;border-color:var(--gold)}
+  .photo-thumb input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;z-index:2}
+  .photo-thumb img{width:100%;height:100%;object-fit:cover;display:none}
+  .photo-thumb img.show{display:block}
+  .photo-thumb .slot-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1rem;color:var(--muted);pointer-events:none}
+  .photo-row.filled .photo-thumb .slot-empty{display:none}
+  .photo-meta{flex:1;min-width:0}
+  .photo-meta .slot-num{font-size:.62rem;color:var(--muted);font-weight:500;margin-bottom:.3rem;display:block}
+  .photo-meta input[type=text]{
+    width:100%;padding:.45rem .6rem;border:1px solid var(--line);border-radius:5px;
+    background:var(--paper);font-family:'Jost',sans-serif;font-size:.78rem;color:var(--ink);outline:none;
+  }
+  .photo-meta input[type=text]:focus{border-color:var(--gold)}
+  .photo-row .remove-photo{
+    flex-shrink:0;width:26px;height:26px;background:transparent;border:none;color:var(--muted);
+    font-size:.9rem;cursor:pointer;border-radius:5px;transition:color .15s,background .15s;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .photo-row .remove-photo:hover{color:var(--red);background:#fdecec}
+
+  .submit-wrap{position:sticky;bottom:1rem;margin-top:1.6rem}
+  .submit-btn{
+    width:100%;padding:1rem;background:var(--green);color:#fff;border:none;border-radius:8px;
+    font-family:'Jost',sans-serif;font-weight:500;font-size:.88rem;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:.6rem;
+    box-shadow:0 6px 20px rgba(47,174,96,.3); transition:transform .15s, background .2s;
+  }
+  .submit-btn:hover{background:#279652;transform:translateY(-1px)}
+  .submit-btn:disabled{opacity:.6;cursor:default;transform:none}
+  .submit-btn svg{width:18px;height:18px}
+  .err{background:#fdecec;color:var(--red);border:1px solid #f3c6c6;padding:.7rem 1rem;border-radius:6px;font-size:.75rem;margin-top:.8rem;display:none}
+  .err.show{display:block}
+  .status{background:#eaf7ef;color:var(--green);border:1px solid #c9ecd6;padding:.7rem 1rem;border-radius:6px;font-size:.75rem;margin-top:.8rem;display:none}
+  .status.show{display:block}
+
+  .foot-note{text-align:center;font-size:.68rem;color:var(--muted);margin-top:1.2rem;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="lang-bar">
+    <select class="lang-select" id="langSelect" onchange="applyLanguage(this.value)">
+      <option value="id">🇮🇩 Bahasa Indonesia</option>
+      <option value="en">🇬🇧 English</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="ko">🇰🇷 한국어</option>
+      <option value="ja">🇯🇵 日本語</option>
+      <option value="zh">🇨🇳 中文</option>
+      <option value="hi">🇮🇳 हिन्दी</option>
+    </select>
+  </div>
+
+  <div class="head">
+    <p class="eyebrow">Doffamine Card</p>
+    <h1 data-i18n="headTitle">Isi Data Undangan Pernikahan</h1>
+    <p data-i18n="headDesc">Lengkapi form di bawah ini. Foto & data akan dikemas jadi satu file ZIP untuk diunduh, sekaligus dicoba dikirim langsung ke WhatsApp.</p>
+    <p class="invoice-tag" id="invoiceTag"></p>
+  </div>
+
+  <form id="dataForm">
+
+    <!-- 1. MEMPELAI -->
+    <div class="card">
+      <div class="card-head"><div class="left"><span class="n">1</span> <span data-i18n="card1Title">Data Mempelai</span></div></div>
+      <div class="card-body">
+        <div class="row">
+          <div class="fg"><label data-i18n="brideNickLabel">Nama Panggilan Wanita</label><input type="text" id="brideNick" data-i18n-placeholder="brideNickPh" placeholder="cth. Elyana"></div>
+          <div class="fg"><label data-i18n="groomNickLabel">Nama Panggilan Pria</label><input type="text" id="groomNick" data-i18n-placeholder="groomNickPh" placeholder="cth. Syahril"></div>
+        </div>
+        <div class="row">
+          <div class="fg"><label data-i18n="brideFullLabel">Nama Lengkap Wanita</label><input type="text" id="brideFull" data-i18n-placeholder="brideFullPh" placeholder="cth. Elyana Azkiya Nur"></div>
+          <div class="fg"><label data-i18n="groomFullLabel">Nama Lengkap Pria</label><input type="text" id="groomFull" data-i18n-placeholder="groomFullPh" placeholder="cth. Syahril Rendra Bakhtiar"></div>
+        </div>
+        <div class="row">
+          <div class="fg"><label data-i18n="brideParentsLabel">Nama Orang Tua Wanita</label><textarea id="brideParents" data-i18n-placeholder="brideParentsPh" placeholder="Bapak ... & Ibu ..."></textarea></div>
+          <div class="fg"><label data-i18n="groomParentsLabel">Nama Orang Tua Pria</label><textarea id="groomParents" data-i18n-placeholder="groomParentsPh" placeholder="Bapak ... & Ibu ..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. KATA MUTIARA / DOA -->
+    <div class="card">
+      <div class="card-head"><div class="left"><span class="n">2</span> <span data-i18n="card2Title">Kata Mutiara / Doa dari Pasangan</span></div></div>
+      <div class="card-body">
+        <p class="card-sub" data-i18n="card2Sub">Kutipan, doa, atau kata-kata bijak pilihan kalian berdua yang ingin ditampilkan di undangan.</p>
+        <div class="fg quote-box">
+          <label data-i18n="quoteLabel">Kata Mutiara / Doa</label>
+          <textarea id="coupleQuote" data-i18n-placeholder="quotePh" placeholder="cth. &quot;Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu...&quot; — QS. Ar-Rum: 21"></textarea>
+        </div>
+        <div class="fg">
+          <label data-i18n="quoteSourceLabel">Sumber (opsional)</label>
+          <input type="text" id="coupleQuoteSource" data-i18n-placeholder="quoteSourcePh" placeholder="cth. QS. Ar-Rum: 21 / dari kami berdua">
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. FOTO -->
+    <div class="card">
+      <div class="card-head">
+        <div class="left"><span class="n">3</span> <span data-i18n="card3Title">Foto & Galeri</span></div>
+        <span class="badge" id="photoCount">0 / 12</span>
+      </div>
+      <div class="card-body">
+        <p class="card-sub" data-i18n="card3Sub">Upload sampai 12 foto (mempelai, prewedding, galeri). Klik kotak untuk memilih foto.</p>
+        <div class="photo-list" id="photoGrid"></div>
+        <p class="hint" data-i18n="photoHint">Format JPG/PNG/WEBP, maks. 8 MB per foto.</p>
+      </div>
+    </div>
+
+    <!-- 4. CERITA CINTA -->
+    <div class="card">
+      <div class="card-head"><div class="left"><span class="n">4</span> <span data-i18n="card4Title">Cerita Cinta (Timeline)</span></div></div>
+      <div class="card-body">
+        <p class="card-sub" data-i18n="card4Sub">Momen-momen penting perjalanan kalian. Bisa tambah sebanyak yang diinginkan.</p>
+        <div id="storyList"></div>
+        <button type="button" class="add-btn" onclick="addStory()"><span data-i18n="addStoryBtn">+ Tambah Momen Cerita</span></button>
+      </div>
+    </div>
+
+    <!-- 5. ACARA -->
+    <div class="card">
+      <div class="card-head"><div class="left"><span class="n">5</span> <span data-i18n="card5Title">Rangkaian Acara</span></div></div>
+      <div class="card-body">
+        <p class="card-sub" data-i18n="card5Sub">Contoh: Akad Nikah, Pemberkatan, Resepsi, Sangjit, Unduh Mantu, dsb — bebas diberi nama sendiri.</p>
+        <div id="eventList"></div>
+        <button type="button" class="add-btn" onclick="addEvent()"><span data-i18n="addEventBtn">+ Tambah Acara</span></button>
+      </div>
+    </div>
+
+    <!-- 6. HADIAH -->
+    <div class="card">
+      <div class="card-head"><div class="left"><span class="n">6</span> <span data-i18n="card6Title">Hadiah / Amplop Digital</span></div></div>
+      <div class="card-body">
+        <p class="card-sub" data-i18n="card6Sub">Rekening bank, e-wallet, atau alamat kado fisik. Boleh lebih dari satu.</p>
+        <div id="giftList"></div>
+        <button type="button" class="add-btn" onclick="addGift()"><span data-i18n="addGiftBtn">+ Tambah Rekening / Hadiah</span></button>
+        <div class="fg" style="margin-top:1rem">
+          <label data-i18n="registryLabel">Link Wishlist / Registry (opsional)</label>
+          <input type="text" id="registryLink" data-i18n-placeholder="registryPh" placeholder="https://...">
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. TAMBAHAN -->
+    <div class="card">
+      <div class="card-head"><div class="left"><span class="n">7</span> <span data-i18n="card7Title">Info Tambahan</span></div></div>
+      <div class="card-body">
+        <div class="row">
+          <div class="fg"><label data-i18n="igLabel">Instagram Mempelai (opsional)</label><input type="text" id="ig" data-i18n-placeholder="igPh" placeholder="@elyana / @syahril"></div>
+          <div class="fg"><label data-i18n="phoneLabel">Nomor WA yang bisa dihubungi</label><input type="text" id="clientPhone" data-i18n-placeholder="phonePh" placeholder="08xxxxxxxxxx"></div>
+        </div>
+        <div class="fg"><label data-i18n="notesLabel">Catatan tambahan untuk tim Doffamine Card</label><textarea id="notes" data-i18n-placeholder="notesPh" placeholder="cth. tema warna, request khusus, jenis undangan, tenggat waktu"></textarea></div>
+      </div>
+    </div>
+
+    <div class="submit-wrap">
+      <button type="submit" class="submit-btn" id="submitBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.3-.4.1-.2 0-.4 0-.5C10 9 9.3 7.6 9 7c-.1-.3-.3-.3-.5-.3h-.5c-.2 0-.5.1-.7.3-.2.3-1 1-1 2.4s1 2.8 1.1 3c.1.2 2 3 4.8 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.7-.7 2-1.4.2-.7.2-1.2.1-1.4-.1-.1-.3-.2-.6-.3z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.6 1.4 5.1L2 22l5.1-1.3C8.5 21.5 10.2 22 12 22c5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.3c-1.7 0-3.3-.5-4.7-1.3l-.3-.2-3.4.9.9-3.3-.2-.3C3.5 14.6 3 13.3 3 12c0-5 4-9 9-9s9 4 9 9-4 9-9 9z"/></svg>
+        <span data-i18n="submitBtn">Download ZIP & Kirim ke WhatsApp</span>
+      </button>
+      <div class="err" id="errMsg" data-i18n="errMsg">Mohon lengkapi minimal nama mempelai dan tanggal salah satu acara.</div>
+      <div class="status" id="statusMsg"></div>
+    </div>
+  </form>
+
+  <p class="foot-note" data-i18n="footNote">
+    Saat tombol ditekan: (1) file ZIP berisi foto + rangkuman data akan otomatis terunduh ke perangkatmu,
+    (2) di HP, menu share akan muncul — pilih WhatsApp untuk kirim foto & teks langsung,
+    (3) jika menu share tidak muncul, WhatsApp Web akan terbuka dengan teksnya — lampirkan ZIP secara manual.
+  </p>
+
+</div>
+
+<script>
+  const ADMIN_WA = '6289691338822'; // +62 896-9133-8822
+  const MAX_PHOTOS = 12;
+  const MAX_SIZE = 8 * 1024 * 1024;
+
+  // ══════════════════════════════════════
+  // TRANSLATIONS
+  // ══════════════════════════════════════
+  const I18N = {
+    id: {
+      langLabel:'Pilih Bahasa',
+      headTitle:'Isi Data Undangan Pernikahan',
+      headDesc:'Lengkapi form di bawah ini. Foto & data akan dikemas jadi satu file ZIP untuk diunduh, sekaligus dicoba dikirim langsung ke WhatsApp.',
+      card1Title:'Data Mempelai',
+      brideNickLabel:'Nama Panggilan Wanita', brideNickPh:'cth. Elyana',
+      groomNickLabel:'Nama Panggilan Pria', groomNickPh:'cth. Syahril',
+      brideFullLabel:'Nama Lengkap Wanita', brideFullPh:'cth. Elyana Azkiya Nur',
+      groomFullLabel:'Nama Lengkap Pria', groomFullPh:'cth. Syahril Rendra Bakhtiar',
+      brideParentsLabel:'Nama Orang Tua Wanita', brideParentsPh:'Bapak ... & Ibu ...',
+      groomParentsLabel:'Nama Orang Tua Pria', groomParentsPh:'Bapak ... & Ibu ...',
+      card2Title:'Kata Mutiara / Doa dari Pasangan',
+      card2Sub:'Kutipan, doa, atau kata-kata bijak pilihan kalian berdua yang ingin ditampilkan di undangan.',
+      quoteLabel:'Kata Mutiara / Doa', quotePh:'cth. "Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu..." — QS. Ar-Rum: 21',
+      quoteSourceLabel:'Sumber (opsional)', quoteSourcePh:'cth. QS. Ar-Rum: 21 / dari kami berdua',
+      card3Title:'Foto & Galeri',
+      card3Sub:'Upload sampai 12 foto (mempelai, prewedding, galeri). Klik kotak untuk memilih foto.',
+      photoHint:'Format JPG/PNG/WEBP, maks. 8 MB per foto.',
+      photoCaptionPh:'Tulis momennya, cth. Lamaran, Prewedding, Bersama Keluarga',
+      card4Title:'Cerita Cinta (Timeline)',
+      card4Sub:'Momen-momen penting perjalanan kalian. Bisa tambah sebanyak yang diinginkan.',
+      addStoryBtn:'+ Tambah Momen Cerita',
+      storyLabel:'Momen', removeBtn:'✕ Hapus',
+      storyDateLabel:'Tanggal', storyDatePh:'cth. 12 Mei 2019',
+      storyTitleLabel:'Judul Momen', storyTitlePh:'cth. Pertemuan Pertama',
+      storyDescLabel:'Cerita Singkat', storyDescPh:'Ceritakan momen ini secara singkat...',
+      card5Title:'Rangkaian Acara',
+      card5Sub:'Contoh: Akad Nikah, Pemberkatan, Resepsi, Sangjit, Unduh Mantu, dsb — bebas diberi nama sendiri.',
+      addEventBtn:'+ Tambah Acara', eventLabel:'Acara',
+      eventNameLabel:'Nama Acara', eventNamePh:'cth. Akad Nikah / Resepsi / Sangjit',
+      eventDateLabel:'Hari & Tanggal', eventDatePh:'cth. Minggu, 31 Desember 2026',
+      eventTimeLabel:'Waktu', eventTimePh:'cth. 08.00 – 10.00 WIB',
+      eventVenueLabel:'Nama Venue', eventVenuePh:'cth. Grand Ballroom Hotel',
+      eventAddressLabel:'Alamat Lengkap', eventAddressPh:'Jalan, nomor, kecamatan, kota',
+      eventMapLabel:'Link Google Maps (opsional)', eventMapPh:'https://maps.google.com/...',
+      card6Title:'Hadiah / Amplop Digital',
+      card6Sub:'Rekening bank, e-wallet, atau alamat kado fisik. Boleh lebih dari satu.',
+      addGiftBtn:'+ Tambah Rekening / Hadiah', giftLabel:'Hadiah',
+      giftTypeLabel:'Jenis', giftTypePh:'cth. Bank BCA / GoPay / Alamat Kado',
+      giftNameLabel:'Atas Nama', giftNamePh:'cth. Elyana Azkiya Nur',
+      giftNumberLabel:'Nomor Rekening / No. HP / Alamat', giftNumberPh:'cth. 1234567890',
+      registryLabel:'Link Wishlist / Registry (opsional)', registryPh:'https://...',
+      card7Title:'Info Tambahan',
+      igLabel:'Instagram Mempelai (opsional)', igPh:'@elyana / @syahril',
+      phoneLabel:'Nomor WA yang bisa dihubungi', phonePh:'08xxxxxxxxxx',
+      notesLabel:'Catatan tambahan untuk tim Doffamine Card', notesPh:'cth. tema warna, request khusus, jenis undangan, tenggat waktu',
+      submitBtn:'Download ZIP & Kirim ke WhatsApp',
+      errMsg:'Mohon lengkapi minimal nama mempelai dan tanggal salah satu acara.',
+      footNote:'Saat tombol ditekan: (1) file ZIP berisi foto + rangkuman data akan otomatis terunduh ke perangkatmu, (2) di HP, menu share akan muncul — pilih WhatsApp untuk kirim foto & teks langsung, (3) jika menu share tidak muncul, WhatsApp Web akan terbuka dengan teksnya — lampirkan ZIP secara manual.',
+    },
+    en: {
+      langLabel:'Select Language',
+      headTitle:'Wedding Invitation Details',
+      headDesc:'Fill in the form below. Your photos & details will be packed into a ZIP file to download, and we\'ll try to open WhatsApp with everything ready to send.',
+      card1Title:'Couple Details',
+      brideNickLabel:"Bride's Nickname", brideNickPh:'e.g. Elyana',
+      groomNickLabel:"Groom's Nickname", groomNickPh:'e.g. Syahril',
+      brideFullLabel:"Bride's Full Name", brideFullPh:'e.g. Elyana Azkiya Nur',
+      groomFullLabel:"Groom's Full Name", groomFullPh:'e.g. Syahril Rendra Bakhtiar',
+      brideParentsLabel:"Bride's Parents", brideParentsPh:'Mr. ... & Mrs. ...',
+      groomParentsLabel:"Groom's Parents", groomParentsPh:'Mr. ... & Mrs. ...',
+      card2Title:'Blessing / Quote from the Couple',
+      card2Sub:'A prayer, quote, or meaningful words you\'d like shown on your invitation.',
+      quoteLabel:'Blessing / Quote', quotePh:'e.g. "Love is patient, love is kind..." — 1 Corinthians 13:4',
+      quoteSourceLabel:'Source (optional)', quoteSourcePh:'e.g. 1 Corinthians 13:4 / from us',
+      card3Title:'Photos & Gallery',
+      card3Sub:'Upload up to 12 photos (couple, pre-wedding, gallery). Tap a box to choose a photo.',
+      photoHint:'JPG/PNG/WEBP, max 8 MB per photo.',
+      photoCaptionPh:'Describe the moment, e.g. Engagement, Pre-wedding, With Family',
+      card4Title:'Love Story (Timeline)',
+      card4Sub:'Key moments in your journey together. Add as many as you like.',
+      addStoryBtn:'+ Add a Moment',
+      storyLabel:'Moment', removeBtn:'✕ Remove',
+      storyDateLabel:'Date', storyDatePh:'e.g. May 12, 2019',
+      storyTitleLabel:'Title', storyTitlePh:'e.g. First Meeting',
+      storyDescLabel:'Short Story', storyDescPh:'Describe this moment briefly...',
+      card5Title:'Event Schedule',
+      card5Sub:'e.g. Wedding Ceremony, Blessing, Reception, Sangjit, etc. — name it however you like.',
+      addEventBtn:'+ Add Event', eventLabel:'Event',
+      eventNameLabel:'Event Name', eventNamePh:'e.g. Ceremony / Reception',
+      eventDateLabel:'Day & Date', eventDatePh:'e.g. Sunday, December 31, 2026',
+      eventTimeLabel:'Time', eventTimePh:'e.g. 08:00 – 10:00 AM',
+      eventVenueLabel:'Venue Name', eventVenuePh:'e.g. Grand Ballroom Hotel',
+      eventAddressLabel:'Full Address', eventAddressPh:'Street, number, city',
+      eventMapLabel:'Google Maps Link (optional)', eventMapPh:'https://maps.google.com/...',
+      card6Title:'Gift / Digital Envelope',
+      card6Sub:'Bank account, e-wallet, or physical gift address. You can add more than one.',
+      addGiftBtn:'+ Add Account / Gift', giftLabel:'Gift',
+      giftTypeLabel:'Type', giftTypePh:'e.g. Bank Account / PayPal / Gift Address',
+      giftNameLabel:'Account Name', giftNamePh:'e.g. Elyana Azkiya Nur',
+      giftNumberLabel:'Account Number / Phone / Address', giftNumberPh:'e.g. 1234567890',
+      registryLabel:'Wishlist / Registry Link (optional)', registryPh:'https://...',
+      card7Title:'Additional Info',
+      igLabel:"Couple's Instagram (optional)", igPh:'@elyana / @syahril',
+      phoneLabel:'Contact WhatsApp Number', phonePh:'+62...',
+      notesLabel:'Additional notes for the Doffamine Card team', notesPh:'e.g. color theme, special requests, invitation type, deadline',
+      submitBtn:'Download ZIP & Send to WhatsApp',
+      errMsg:'Please fill in at least the couple\'s names and one event date.',
+      footNote:'When you tap the button: (1) a ZIP file with your photos + summary auto-downloads, (2) on mobile, a share menu opens — pick WhatsApp to send photos & text directly, (3) if the share menu doesn\'t appear, WhatsApp Web opens with the text — attach the ZIP manually.',
+    },
+    fr: {
+      langLabel:'Choisir la langue',
+      headTitle:"Détails de l'invitation de mariage",
+      headDesc:"Remplissez le formulaire ci-dessous. Vos photos et informations seront regroupées dans un fichier ZIP à télécharger, et nous tenterons d'ouvrir WhatsApp avec tout prêt à envoyer.",
+      card1Title:'Informations des mariés',
+      brideNickLabel:'Surnom de la mariée', brideNickPh:'ex. Elyana',
+      groomNickLabel:'Surnom du marié', groomNickPh:'ex. Syahril',
+      brideFullLabel:'Nom complet de la mariée', brideFullPh:'ex. Elyana Azkiya Nur',
+      groomFullLabel:'Nom complet du marié', groomFullPh:'ex. Syahril Rendra Bakhtiar',
+      brideParentsLabel:'Parents de la mariée', brideParentsPh:'M. ... & Mme ...',
+      groomParentsLabel:'Parents du marié', groomParentsPh:'M. ... & Mme ...',
+      card2Title:'Citation / Bénédiction du couple',
+      card2Sub:'Une prière, citation ou mot significatif que vous souhaitez afficher sur votre invitation.',
+      quoteLabel:'Citation / Bénédiction', quotePh:'ex. « L\'amour est patient, l\'amour est bon... »',
+      quoteSourceLabel:'Source (optionnel)', quoteSourcePh:'ex. 1 Corinthiens 13:4 / de notre part',
+      card3Title:'Photos & Galerie',
+      card3Sub:'Téléchargez jusqu\'à 12 photos (couple, pré-mariage, galerie). Touchez une case pour choisir une photo.',
+      photoHint:'JPG/PNG/WEBP, max 8 Mo par photo.',
+      photoCaptionPh:'Décrivez le moment, ex. Fiançailles, Pré-mariage, En famille',
+      card4Title:"Histoire d'amour (Chronologie)",
+      card4Sub:'Les moments clés de votre parcours ensemble. Ajoutez-en autant que vous voulez.',
+      addStoryBtn:'+ Ajouter un moment',
+      storyLabel:'Moment', removeBtn:'✕ Supprimer',
+      storyDateLabel:'Date', storyDatePh:'ex. 12 mai 2019',
+      storyTitleLabel:'Titre', storyTitlePh:'ex. Première rencontre',
+      storyDescLabel:'Résumé', storyDescPh:'Décrivez brièvement ce moment...',
+      card5Title:"Programme de l'événement",
+      card5Sub:'ex. Cérémonie, Bénédiction, Réception, etc. — nommez-le comme vous voulez.',
+      addEventBtn:'+ Ajouter un événement', eventLabel:'Événement',
+      eventNameLabel:"Nom de l'événement", eventNamePh:'ex. Cérémonie / Réception',
+      eventDateLabel:'Jour & Date', eventDatePh:'ex. dimanche 31 décembre 2026',
+      eventTimeLabel:'Heure', eventTimePh:'ex. 08h00 – 10h00',
+      eventVenueLabel:'Nom du lieu', eventVenuePh:'ex. Grand Ballroom Hotel',
+      eventAddressLabel:'Adresse complète', eventAddressPh:'Rue, numéro, ville',
+      eventMapLabel:'Lien Google Maps (optionnel)', eventMapPh:'https://maps.google.com/...',
+      card6Title:'Cadeau / Enveloppe numérique',
+      card6Sub:'Compte bancaire, portefeuille électronique ou adresse pour cadeau. Vous pouvez en ajouter plusieurs.',
+      addGiftBtn:'+ Ajouter un compte / cadeau', giftLabel:'Cadeau',
+      giftTypeLabel:'Type', giftTypePh:'ex. Compte bancaire / PayPal / Adresse',
+      giftNameLabel:'Nom du titulaire', giftNamePh:'ex. Elyana Azkiya Nur',
+      giftNumberLabel:'Numéro de compte / téléphone / adresse', giftNumberPh:'ex. 1234567890',
+      registryLabel:'Lien liste de mariage (optionnel)', registryPh:'https://...',
+      card7Title:'Informations supplémentaires',
+      igLabel:'Instagram du couple (optionnel)', igPh:'@elyana / @syahril',
+      phoneLabel:'Numéro WhatsApp de contact', phonePh:'+62...',
+      notesLabel:"Notes supplémentaires pour l'équipe Doffamine Card", notesPh:'ex. thème de couleur, demandes spéciales, type d\'invitation, délai',
+      submitBtn:'Télécharger le ZIP & envoyer sur WhatsApp',
+      errMsg:'Veuillez renseigner au moins les noms des mariés et une date d\'événement.',
+      footNote:"En appuyant sur le bouton : (1) un fichier ZIP avec vos photos + résumé se télécharge automatiquement, (2) sur mobile, un menu de partage s'ouvre — choisissez WhatsApp pour envoyer photos et texte directement, (3) si le menu ne s'affiche pas, WhatsApp Web s'ouvre avec le texte — joignez le ZIP manuellement.",
+    },
+    ko: {
+      langLabel:'언어 선택',
+      headTitle:'청첩장 정보 입력',
+      headDesc:'아래 양식을 작성해 주세요. 사진과 정보는 ZIP 파일로 다운로드되며, 바로 WhatsApp으로 전송을 시도합니다.',
+      card1Title:'신랑 신부 정보',
+      brideNickLabel:'신부 애칭', brideNickPh:'예: 엘리아나',
+      groomNickLabel:'신랑 애칭', groomNickPh:'예: 샤흐릴',
+      brideFullLabel:'신부 전체 이름', brideFullPh:'예: Elyana Azkiya Nur',
+      groomFullLabel:'신랑 전체 이름', groomFullPh:'예: Syahril Rendra Bakhtiar',
+      brideParentsLabel:'신부 부모님 성함', brideParentsPh:'아버지 ... & 어머니 ...',
+      groomParentsLabel:'신랑 부모님 성함', groomParentsPh:'아버지 ... & 어머니 ...',
+      card2Title:'커플의 축복 문구 / 명언',
+      card2Sub:'청첩장에 담고 싶은 기도문, 인용구, 또는 의미 있는 문구를 적어주세요.',
+      quoteLabel:'축복 문구 / 명언', quotePh:'예: "사랑은 오래 참고 사랑은 온유하며..."',
+      quoteSourceLabel:'출처 (선택)', quoteSourcePh:'예: 고린도전서 13:4 / 저희 두 사람으로부터',
+      card3Title:'사진 & 갤러리',
+      card3Sub:'최대 12장의 사진(커플, 웨딩 촬영, 갤러리)을 업로드하세요. 상자를 눌러 사진을 선택하세요.',
+      photoHint:'JPG/PNG/WEBP 형식, 사진당 최대 8MB.',
+      photoCaptionPh:'순간을 설명해 주세요, 예: 약혼식, 웨딩 촬영, 가족과 함께',
+      card4Title:'러브 스토리 (타임라인)',
+      card4Sub:'함께한 여정의 중요한 순간들. 원하는 만큼 추가할 수 있습니다.',
+      addStoryBtn:'+ 순간 추가',
+      storyLabel:'순간', removeBtn:'✕ 삭제',
+      storyDateLabel:'날짜', storyDatePh:'예: 2019년 5월 12일',
+      storyTitleLabel:'제목', storyTitlePh:'예: 첫 만남',
+      storyDescLabel:'짧은 이야기', storyDescPh:'이 순간을 간단히 설명해 주세요...',
+      card5Title:'행사 일정',
+      card5Sub:'예: 결혼식, 축복식, 피로연 등 — 자유롭게 이름을 지어주세요.',
+      addEventBtn:'+ 행사 추가', eventLabel:'행사',
+      eventNameLabel:'행사 이름', eventNamePh:'예: 결혼식 / 피로연',
+      eventDateLabel:'요일 & 날짜', eventDatePh:'예: 2026년 12월 31일 일요일',
+      eventTimeLabel:'시간', eventTimePh:'예: 오전 8시 – 10시',
+      eventVenueLabel:'장소 이름', eventVenuePh:'예: 그랜드 볼룸 호텔',
+      eventAddressLabel:'전체 주소', eventAddressPh:'거리, 번지, 도시',
+      eventMapLabel:'구글 지도 링크 (선택)', eventMapPh:'https://maps.google.com/...',
+      card6Title:'축의금 / 디지털 봉투',
+      card6Sub:'은행 계좌, 전자지갑, 또는 선물 주소. 여러 개 추가 가능합니다.',
+      addGiftBtn:'+ 계좌 / 선물 추가', giftLabel:'선물',
+      giftTypeLabel:'종류', giftTypePh:'예: 은행 계좌 / 페이 / 선물 주소',
+      giftNameLabel:'예금주', giftNamePh:'예: Elyana Azkiya Nur',
+      giftNumberLabel:'계좌번호 / 전화번호 / 주소', giftNumberPh:'예: 1234567890',
+      registryLabel:'위시리스트 링크 (선택)', registryPh:'https://...',
+      card7Title:'추가 정보',
+      igLabel:'커플 인스타그램 (선택)', igPh:'@elyana / @syahril',
+      phoneLabel:'연락 가능한 WhatsApp 번호', phonePh:'+62...',
+      notesLabel:'Doffamine Card 팀에 전달할 추가 메모', notesPh:'예: 컬러 테마, 특별 요청, 청첩장 종류, 마감일',
+      submitBtn:'ZIP 다운로드 & WhatsApp으로 전송',
+      errMsg:'신랑 신부 이름과 최소 하나의 행사 날짜를 입력해 주세요.',
+      footNote:'버튼을 누르면: (1) 사진과 요약이 담긴 ZIP 파일이 자동으로 다운로드되고, (2) 모바일에서는 공유 메뉴가 열려 WhatsApp을 선택해 사진과 텍스트를 바로 보낼 수 있으며, (3) 공유 메뉴가 없으면 WhatsApp Web이 텍스트와 함께 열립니다 — ZIP은 수동으로 첨부해 주세요.',
+    },
+    ja: {
+      langLabel:'言語を選択',
+      headTitle:'結婚式招待状の情報入力',
+      headDesc:'以下のフォームにご記入ください。写真と情報はZIPファイルにまとめてダウンロードされ、WhatsAppですぐに送信できるように試みます。',
+      card1Title:'新郎新婦の情報',
+      brideNickLabel:'新婦のニックネーム', brideNickPh:'例: エリヤナ',
+      groomNickLabel:'新郎のニックネーム', groomNickPh:'例: シャフリル',
+      brideFullLabel:'新婦のフルネーム', brideFullPh:'例: Elyana Azkiya Nur',
+      groomFullLabel:'新郎のフルネーム', groomFullPh:'例: Syahril Rendra Bakhtiar',
+      brideParentsLabel:'新婦のご両親', brideParentsPh:'父 ... & 母 ...',
+      groomParentsLabel:'新郎のご両親', groomParentsPh:'父 ... & 母 ...',
+      card2Title:'お二人からの言葉 / お祈り',
+      card2Sub:'招待状に掲載したい引用句やお祈り、大切な言葉をお書きください。',
+      quoteLabel:'お祈り / 引用句', quotePh:'例: 「愛は忍耐強く、愛は情け深い…」',
+      quoteSourceLabel:'出典（任意）', quoteSourcePh:'例: コリント第一 13:4 / 二人より',
+      card3Title:'写真＆ギャラリー',
+      card3Sub:'最大12枚の写真（お二人、前撮り、ギャラリー）をアップロードできます。ボックスをタップして写真を選択してください。',
+      photoHint:'JPG/PNG/WEBP形式、1枚あたり最大8MB。',
+      photoCaptionPh:'その瞬間を説明してください（例：婚約、前撮り、家族と）',
+      card4Title:'ふたりの物語（タイムライン）',
+      card4Sub:'二人の歩みの大切な瞬間。好きなだけ追加できます。',
+      addStoryBtn:'+ 思い出を追加',
+      storyLabel:'思い出', removeBtn:'✕ 削除',
+      storyDateLabel:'日付', storyDatePh:'例: 2019年5月12日',
+      storyTitleLabel:'タイトル', storyTitlePh:'例: 初めての出会い',
+      storyDescLabel:'短いストーリー', storyDescPh:'この瞬間を簡単に説明してください...',
+      card5Title:'挙式スケジュール',
+      card5Sub:'例：挙式、祝福式、披露宴など — 自由に名前を付けられます。',
+      addEventBtn:'+ 行事を追加', eventLabel:'行事',
+      eventNameLabel:'行事名', eventNamePh:'例: 挙式 / 披露宴',
+      eventDateLabel:'曜日と日付', eventDatePh:'例: 2026年12月31日（日）',
+      eventTimeLabel:'時間', eventTimePh:'例: 午前8:00〜10:00',
+      eventVenueLabel:'会場名', eventVenuePh:'例: グランドボールルームホテル',
+      eventAddressLabel:'詳細住所', eventAddressPh:'通り、番地、都市',
+      eventMapLabel:'Googleマップリンク（任意）', eventMapPh:'https://maps.google.com/...',
+      card6Title:'ご祝儀 / デジタル封筒',
+      card6Sub:'銀行口座、電子ウォレット、または贈り物の宛先。複数追加できます。',
+      addGiftBtn:'+ 口座 / ギフトを追加', giftLabel:'ギフト',
+      giftTypeLabel:'種類', giftTypePh:'例: 銀行口座 / 電子マネー / 贈り物の宛先',
+      giftNameLabel:'名義', giftNamePh:'例: Elyana Azkiya Nur',
+      giftNumberLabel:'口座番号 / 電話番号 / 住所', giftNumberPh:'例: 1234567890',
+      registryLabel:'ウィッシュリストリンク（任意）', registryPh:'https://...',
+      card7Title:'追加情報',
+      igLabel:'お二人のInstagram（任意）', igPh:'@elyana / @syahril',
+      phoneLabel:'連絡先WhatsApp番号', phonePh:'+62...',
+      notesLabel:'Doffamine Cardチームへの追加メモ', notesPh:'例: カラーテーマ、特別なご要望、招待状の種類、締切',
+      submitBtn:'ZIPをダウンロード＆WhatsAppへ送信',
+      errMsg:'お二人のお名前と、少なくとも1つの行事日を入力してください。',
+      footNote:'ボタンを押すと：(1) 写真と概要を含むZIPファイルが自動でダウンロードされ、(2) モバイルでは共有メニューが開き、WhatsAppを選ぶと写真とテキストを直接送信できます、(3) 共有メニューが表示されない場合はWhatsApp Webがテキスト付きで開きます — ZIPは手動で添付してください。',
+    },
+    zh: {
+      langLabel:'选择语言',
+      headTitle:'婚礼请柬资料填写',
+      headDesc:'请填写以下表格。您的照片与资料将打包成ZIP文件供下载，我们也会尝试打开WhatsApp以便直接发送。',
+      card1Title:'新人资料',
+      brideNickLabel:'新娘昵称', brideNickPh:'例：Elyana',
+      groomNickLabel:'新郎昵称', groomNickPh:'例：Syahril',
+      brideFullLabel:'新娘全名', brideFullPh:'例：Elyana Azkiya Nur',
+      groomFullLabel:'新郎全名', groomFullPh:'例：Syahril Rendra Bakhtiar',
+      brideParentsLabel:'新娘父母姓名', brideParentsPh:'父亲 ... & 母亲 ...',
+      groomParentsLabel:'新郎父母姓名', groomParentsPh:'父亲 ... & 母亲 ...',
+      card2Title:'新人祝福语 / 金句',
+      card2Sub:'您希望在请柬上展示的祷词、金句或有意义的话语。',
+      quoteLabel:'祝福语 / 金句', quotePh:'例："爱是恒久忍耐，又有恩慈……"',
+      quoteSourceLabel:'出处（选填）', quoteSourcePh:'例：哥林多前书 13:4 / 来自我们二人',
+      card3Title:'照片与相册',
+      card3Sub:'最多可上传12张照片（新人、婚纱照、相册）。点击方框选择照片。',
+      photoHint:'格式为JPG/PNG/WEBP，每张照片最大8MB。',
+      photoCaptionPh:'描述这一刻，例如：订婚、婚纱照、与家人合影',
+      card4Title:'爱情故事（时间轴）',
+      card4Sub:'你们旅程中的重要时刻，可添加任意数量。',
+      addStoryBtn:'+ 添加故事片段',
+      storyLabel:'时刻', removeBtn:'✕ 删除',
+      storyDateLabel:'日期', storyDatePh:'例：2019年5月12日',
+      storyTitleLabel:'标题', storyTitlePh:'例：初次相遇',
+      storyDescLabel:'简短故事', storyDescPh:'简单描述这个时刻……',
+      card5Title:'活动流程',
+      card5Sub:'例如：婚礼仪式、祝福礼、喜宴等——可自由命名。',
+      addEventBtn:'+ 添加活动', eventLabel:'活动',
+      eventNameLabel:'活动名称', eventNamePh:'例：婚礼仪式 / 喜宴',
+      eventDateLabel:'日期与星期', eventDatePh:'例：2026年12月31日 星期日',
+      eventTimeLabel:'时间', eventTimePh:'例：上午8:00–10:00',
+      eventVenueLabel:'场地名称', eventVenuePh:'例：豪华宴会厅酒店',
+      eventAddressLabel:'详细地址', eventAddressPh:'街道、门牌号、城市',
+      eventMapLabel:'谷歌地图链接（选填）', eventMapPh:'https://maps.google.com/...',
+      card6Title:'礼金 / 电子红包',
+      card6Sub:'银行账户、电子钱包或礼物邮寄地址，可添加多个。',
+      addGiftBtn:'+ 添加账户 / 礼物', giftLabel:'礼物',
+      giftTypeLabel:'类型', giftTypePh:'例：银行账户 / 电子钱包 / 礼物地址',
+      giftNameLabel:'户名', giftNamePh:'例：Elyana Azkiya Nur',
+      giftNumberLabel:'账号 / 电话 / 地址', giftNumberPh:'例：1234567890',
+      registryLabel:'心愿单链接（选填）', registryPh:'https://...',
+      card7Title:'其他信息',
+      igLabel:'新人Instagram（选填）', igPh:'@elyana / @syahril',
+      phoneLabel:'可联系的WhatsApp号码', phonePh:'+62...',
+      notesLabel:'给Doffamine Card团队的其他备注', notesPh:'例如：色彩主题、特殊要求、请柬类型、截止日期',
+      submitBtn:'下载ZIP并发送到WhatsApp',
+      errMsg:'请至少填写新人姓名和一个活动日期。',
+      footNote:'点击按钮后：(1) 包含照片和摘要的ZIP文件将自动下载，(2) 在手机上会弹出分享菜单——选择WhatsApp即可直接发送照片和文字，(3) 若未弹出分享菜单，将打开WhatsApp网页版并附带文字——请手动附上ZIP文件。',
+    },
+    hi: {
+      langLabel:'भाषा चुनें',
+      headTitle:'शादी के निमंत्रण की जानकारी भरें',
+      headDesc:'नीचे दिया गया फॉर्म भरें। आपकी फ़ोटो और जानकारी एक ZIP फ़ाइल में डाउनलोड होंगी, और हम WhatsApp पर सीधे भेजने की कोशिश करेंगे।',
+      card1Title:'दूल्हा-दुल्हन की जानकारी',
+      brideNickLabel:'दुल्हन का उपनाम', brideNickPh:'उदा. एल्याना',
+      groomNickLabel:'दूल्हे का उपनाम', groomNickPh:'उदा. स्याहरिल',
+      brideFullLabel:'दुल्हन का पूरा नाम', brideFullPh:'उदा. Elyana Azkiya Nur',
+      groomFullLabel:'दूल्हे का पूरा नाम', groomFullPh:'उदा. Syahril Rendra Bakhtiar',
+      brideParentsLabel:'दुल्हन के माता-पिता', brideParentsPh:'श्री ... & श्रीमती ...',
+      groomParentsLabel:'दूल्हे के माता-पिता', groomParentsPh:'श्री ... & श्रीमती ...',
+      card2Title:'जोड़े की ओर से आशीर्वाद / उद्धरण',
+      card2Sub:'एक प्रार्थना, उद्धरण, या सार्थक शब्द जिसे आप निमंत्रण पर दिखाना चाहते हैं।',
+      quoteLabel:'आशीर्वाद / उद्धरण', quotePh:'उदा. "प्रेम धैर्यवान है, प्रेम कृपालु है..."',
+      quoteSourceLabel:'स्रोत (वैकल्पिक)', quoteSourcePh:'उदा. 1 कुरिन्थियों 13:4 / हम दोनों की ओर से',
+      card3Title:'फ़ोटो और गैलरी',
+      card3Sub:'12 तक फ़ोटो अपलोड करें (जोड़ा, प्री-वेडिंग, गैलरी)। फ़ोटो चुनने के लिए बॉक्स पर टैप करें।',
+      photoHint:'JPG/PNG/WEBP फॉर्मेट, प्रति फ़ोटो अधिकतम 8 MB।',
+      photoCaptionPh:'पल का वर्णन करें, उदा. सगाई, प्री-वेडिंग, परिवार के साथ',
+      card4Title:'प्रेम कहानी (टाइमलाइन)',
+      card4Sub:'आपके सफ़र के महत्वपूर्ण पल। जितने चाहें उतने जोड़ें।',
+      addStoryBtn:'+ पल जोड़ें',
+      storyLabel:'पल', removeBtn:'✕ हटाएं',
+      storyDateLabel:'तारीख़', storyDatePh:'उदा. 12 मई 2019',
+      storyTitleLabel:'शीर्षक', storyTitlePh:'उदा. पहली मुलाक़ात',
+      storyDescLabel:'संक्षिप्त कहानी', storyDescPh:'इस पल का संक्षेप में वर्णन करें...',
+      card5Title:'कार्यक्रम अनुसूची',
+      card5Sub:'उदा. विवाह समारोह, आशीर्वाद, स्वागत समारोह आदि — अपनी इच्छानुसार नाम दें।',
+      addEventBtn:'+ कार्यक्रम जोड़ें', eventLabel:'कार्यक्रम',
+      eventNameLabel:'कार्यक्रम का नाम', eventNamePh:'उदा. विवाह समारोह / स्वागत समारोह',
+      eventDateLabel:'दिन व तारीख़', eventDatePh:'उदा. रविवार, 31 दिसंबर 2026',
+      eventTimeLabel:'समय', eventTimePh:'उदा. सुबह 8:00 – 10:00',
+      eventVenueLabel:'स्थान का नाम', eventVenuePh:'उदा. ग्रैंड बॉलरूम होटल',
+      eventAddressLabel:'पूरा पता', eventAddressPh:'सड़क, नंबर, शहर',
+      eventMapLabel:'गूगल मैप्स लिंक (वैकल्पिक)', eventMapPh:'https://maps.google.com/...',
+      card6Title:'उपहार / डिजिटल लिफ़ाफ़ा',
+      card6Sub:'बैंक खाता, ई-वॉलेट, या उपहार भेजने का पता। एक से अधिक जोड़ सकते हैं।',
+      addGiftBtn:'+ खाता / उपहार जोड़ें', giftLabel:'उपहार',
+      giftTypeLabel:'प्रकार', giftTypePh:'उदा. बैंक खाता / ई-वॉलेट / उपहार का पता',
+      giftNameLabel:'खाताधारक का नाम', giftNamePh:'उदा. Elyana Azkiya Nur',
+      giftNumberLabel:'खाता संख्या / फ़ोन / पता', giftNumberPh:'उदा. 1234567890',
+      registryLabel:'विशलिस्ट लिंक (वैकल्पिक)', registryPh:'https://...',
+      card7Title:'अतिरिक्त जानकारी',
+      igLabel:'जोड़े का Instagram (वैकल्पिक)', igPh:'@elyana / @syahril',
+      phoneLabel:'संपर्क WhatsApp नंबर', phonePh:'+62...',
+      notesLabel:'Doffamine Card टीम के लिए अतिरिक्त नोट्स', notesPh:'उदा. रंग थीम, विशेष अनुरोध, निमंत्रण प्रकार, अंतिम तिथि',
+      submitBtn:'ZIP डाउनलोड करें और WhatsApp पर भेजें',
+      errMsg:'कृपया कम से कम जोड़े के नाम और एक कार्यक्रम की तारीख़ भरें।',
+      footNote:'बटन दबाने पर: (1) फ़ोटो + सारांश वाली एक ZIP फ़ाइल अपने आप डाउनलोड होगी, (2) मोबाइल पर शेयर मेनू खुलेगा — WhatsApp चुनकर फ़ोटो व टेक्स्ट सीधे भेजें, (3) अगर शेयर मेनू न दिखे तो WhatsApp Web टेक्स्ट के साथ खुलेगा — ZIP मैन्युअल रूप से अटैच करें।',
+    },
+  };
+
+  let currentLang = 'id';
+
+  function t(key){
+    return (I18N[currentLang] && I18N[currentLang][key]) || I18N.id[key] || key;
+  }
+
+  function applyLanguage(lang){
+    currentLang = lang;
+    document.getElementById('htmlRoot').lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.getAttribute('data-i18n-placeholder')); });
+    buildPhotoGrid();       // re-render photo captions placeholder + numbering in new language
+    document.querySelectorAll('.entry-label').forEach(el => {
+      // re-label existing dynamic entries (Story/Event/Gift) preserving their number
+      const match = el.textContent.match(/(\d+)\s*$/);
+      const num = match ? match[1] : '';
+      if(el.closest('#storyList')) el.textContent = `${t('storyLabel')} #${num}`;
+      else if(el.closest('#eventList')) el.textContent = `${t('eventLabel')} #${num}`;
+      else if(el.closest('#giftList')) el.textContent = `${t('giftLabel')} #${num}`;
+    });
+    document.querySelectorAll('.remove-entry').forEach(el => { el.textContent = t('removeBtn'); });
+    document.querySelectorAll('#storyList .entry').forEach(entry => {
+      const id = entry.id.split('-')[1];
+      setPh(`story-${id}-date`,'storyDatePh'); setLbl(entry, 0, 'storyDateLabel');
+      setPh(`story-${id}-title`,'storyTitlePh');
+      setPh(`story-${id}-desc`,'storyDescPh');
+    });
+    document.querySelectorAll('#eventList .entry').forEach(entry => {
+      const id = entry.id.split('-')[1];
+      setPh(`event-${id}-name`,'eventNamePh');
+      setPh(`event-${id}-date`,'eventDatePh');
+      setPh(`event-${id}-time`,'eventTimePh');
+      setPh(`event-${id}-venue`,'eventVenuePh');
+      setPh(`event-${id}-address`,'eventAddressPh');
+      setPh(`event-${id}-map`,'eventMapPh');
+    });
+    document.querySelectorAll('#giftList .entry').forEach(entry => {
+      const id = entry.id.split('-')[1];
+      setPh(`gift-${id}-type`,'giftTypePh');
+      setPh(`gift-${id}-name`,'giftNamePh');
+      setPh(`gift-${id}-number`,'giftNumberPh');
+    });
+    relabelEntryFields();
+  }
+
+  function setPh(id, key){
+    const el = document.getElementById(id);
+    if(el) el.placeholder = t(key);
+  }
+
+  function relabelEntryFields(){
+    // Update the <label> text inside dynamically generated entries
+    document.querySelectorAll('#storyList .entry').forEach(entry => {
+      const labels = entry.querySelectorAll('label');
+      if(labels[0]) labels[0].textContent = t('storyDateLabel');
+      if(labels[1]) labels[1].textContent = t('storyTitleLabel');
+      if(labels[2]) labels[2].textContent = t('storyDescLabel');
+    });
+    document.querySelectorAll('#eventList .entry').forEach(entry => {
+      const labels = entry.querySelectorAll('label');
+      if(labels[0]) labels[0].textContent = t('eventNameLabel');
+      if(labels[1]) labels[1].textContent = t('eventDateLabel');
+      if(labels[2]) labels[2].textContent = t('eventTimeLabel');
+      if(labels[3]) labels[3].textContent = t('eventVenueLabel');
+      if(labels[4]) labels[4].textContent = t('eventAddressLabel');
+      if(labels[5]) labels[5].textContent = t('eventMapLabel');
+    });
+    document.querySelectorAll('#giftList .entry').forEach(entry => {
+      const labels = entry.querySelectorAll('label');
+      if(labels[0]) labels[0].textContent = t('giftTypeLabel');
+      if(labels[1]) labels[1].textContent = t('giftNameLabel');
+      if(labels[2]) labels[2].textContent = t('giftNumberLabel');
+    });
+  }
+
+  // ══════════════════════════════════════
+  // INVOICE NUMBER (auto-generated)
+  // ══════════════════════════════════════
+  function generateInvoiceNumber(){
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth()+1).padStart(2,'0');
+    const d = String(now.getDate()).padStart(2,'0');
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let rand = '';
+    for(let i=0;i<4;i++) rand += chars[Math.floor(Math.random()*chars.length)];
+    return `INV-${y}${m}${d}-${rand}`;
+  }
+  const invoiceNumber = generateInvoiceNumber();
+  document.getElementById('invoiceTag').textContent = `No. Invoice: ${invoiceNumber}`;
+
+  // ══════════════════════════════════════
+  // PHOTOS
+  // ══════════════════════════════════════
+  const photoFiles = new Array(MAX_PHOTOS).fill(null);
+  const photoURLs = new Array(MAX_PHOTOS).fill(null);
+  const photoCaptions = new Array(MAX_PHOTOS).fill('');
+
+  function buildPhotoGrid(){
+    const grid = document.getElementById('photoGrid');
+    grid.innerHTML = Array.from({length: MAX_PHOTOS}, (_,i) => `
+      <div class="photo-row ${photoFiles[i] ? 'filled' : ''}" id="pslot-${i}">
+        <div class="photo-thumb">
+          <input type="file" accept="image/*" onchange="handlePhotoUpload(this,${i})">
+          <img id="pimg-${i}" class="${photoFiles[i] ? 'show' : ''}" src="${photoURLs[i] || ''}">
+          <div class="slot-empty">📷</div>
+        </div>
+        <div class="photo-meta">
+          <span class="slot-num">${i+1}</span>
+          <input type="text" id="pcap-${i}" placeholder="${t('photoCaptionPh')}"
+                 value="${photoCaptions[i]}" oninput="photoCaptions[${i}]=this.value">
+        </div>
+        <button type="button" class="remove-photo" onclick="removePhoto(event,${i})" title="${t('removeBtn')}">✕</button>
+      </div>`).join('');
+    updatePhotoCount();
+  }
+
+  function handlePhotoUpload(input, idx){
+    const file = input.files[0];
+    if(!file) return;
+    if(file.size > MAX_SIZE){ alert('Max 8 MB: ' + file.name); return; }
+    if(photoURLs[idx]) URL.revokeObjectURL(photoURLs[idx]);
+    photoFiles[idx] = file;
+    photoURLs[idx] = URL.createObjectURL(file);
+    const img = document.getElementById(`pimg-${idx}`);
+    const row = document.getElementById(`pslot-${idx}`);
+    img.src = photoURLs[idx]; img.classList.add('show');
+    row.classList.add('filled');
+    updatePhotoCount();
+  }
+
+  function removePhoto(ev, idx){
+    ev.preventDefault(); ev.stopPropagation();
+    if(photoURLs[idx]) URL.revokeObjectURL(photoURLs[idx]);
+    photoFiles[idx] = null; photoURLs[idx] = null; photoCaptions[idx] = '';
+    const img = document.getElementById(`pimg-${idx}`);
+    const row = document.getElementById(`pslot-${idx}`);
+    img.src = ''; img.classList.remove('show');
+    row.classList.remove('filled');
+    const capInput = document.getElementById(`pcap-${idx}`);
+    if(capInput) capInput.value = '';
+    updatePhotoCount();
+  }
+
+  function updatePhotoCount(){
+    const n = photoFiles.filter(Boolean).length;
+    document.getElementById('photoCount').textContent = n + ' / ' + MAX_PHOTOS;
+  }
+
+  // ══════════════════════════════════════
+  // DYNAMIC SECTIONS: STORY / EVENT / GIFT
+  // ══════════════════════════════════════
+  let storyCount = 0, eventCount = 0, giftCount = 0;
+
+  function addStory(){
+    storyCount++;
+    const id = storyCount;
+    const div = document.createElement('div');
+    div.className = 'entry';
+    div.id = `story-${id}`;
+    div.innerHTML = `
+      <div class="entry-head">
+        <span class="entry-label">${t('storyLabel')} #${id}</span>
+        <button type="button" class="remove-entry" onclick="removeEntry('story-${id}')">${t('removeBtn')}</button>
+      </div>
+      <div class="row">
+        <div class="fg"><label>${t('storyDateLabel')}</label><input type="text" id="story-${id}-date" placeholder="${t('storyDatePh')}"></div>
+        <div class="fg"><label>${t('storyTitleLabel')}</label><input type="text" id="story-${id}-title" placeholder="${t('storyTitlePh')}"></div>
+      </div>
+      <div class="fg"><label>${t('storyDescLabel')}</label><textarea id="story-${id}-desc" placeholder="${t('storyDescPh')}"></textarea></div>
+    `;
+    document.getElementById('storyList').appendChild(div);
+  }
+
+  function addEvent(){
+    eventCount++;
+    const id = eventCount;
+    const div = document.createElement('div');
+    div.className = 'entry';
+    div.id = `event-${id}`;
+    div.innerHTML = `
+      <div class="entry-head">
+        <span class="entry-label">${t('eventLabel')} #${id}</span>
+        <button type="button" class="remove-entry" onclick="removeEntry('event-${id}')">${t('removeBtn')}</button>
+      </div>
+      <div class="fg"><label>${t('eventNameLabel')}</label><input type="text" id="event-${id}-name" placeholder="${t('eventNamePh')}"></div>
+      <div class="row">
+        <div class="fg"><label>${t('eventDateLabel')}</label><input type="text" id="event-${id}-date" placeholder="${t('eventDatePh')}"></div>
+        <div class="fg"><label>${t('eventTimeLabel')}</label><input type="text" id="event-${id}-time" placeholder="${t('eventTimePh')}"></div>
+      </div>
+      <div class="fg"><label>${t('eventVenueLabel')}</label><input type="text" id="event-${id}-venue" placeholder="${t('eventVenuePh')}"></div>
+      <div class="fg"><label>${t('eventAddressLabel')}</label><textarea id="event-${id}-address" placeholder="${t('eventAddressPh')}"></textarea></div>
+      <div class="fg"><label>${t('eventMapLabel')}</label><input type="text" id="event-${id}-map" placeholder="${t('eventMapPh')}"></div>
+    `;
+    document.getElementById('eventList').appendChild(div);
+  }
+
+  function addGift(){
+    giftCount++;
+    const id = giftCount;
+    const div = document.createElement('div');
+    div.className = 'entry';
+    div.id = `gift-${id}`;
+    div.innerHTML = `
+      <div class="entry-head">
+        <span class="entry-label">${t('giftLabel')} #${id}</span>
+        <button type="button" class="remove-entry" onclick="removeEntry('gift-${id}')">${t('removeBtn')}</button>
+      </div>
+      <div class="row">
+        <div class="fg"><label>${t('giftTypeLabel')}</label><input type="text" id="gift-${id}-type" placeholder="${t('giftTypePh')}"></div>
+        <div class="fg"><label>${t('giftNameLabel')}</label><input type="text" id="gift-${id}-name" placeholder="${t('giftNamePh')}"></div>
+      </div>
+      <div class="fg"><label>${t('giftNumberLabel')}</label><input type="text" id="gift-${id}-number" placeholder="${t('giftNumberPh')}"></div>
+    `;
+    document.getElementById('giftList').appendChild(div);
+  }
+
+  function removeEntry(id){
+    const el = document.getElementById(id);
+    if(el) el.remove();
+  }
+
+  addStory(); addEvent(); addEvent(); addGift();
+  buildPhotoGrid();
+
+  // ══════════════════════════════════════
+  // BUILD OUTGOING WHATSAPP MESSAGE (always Indonesian, for internal team)
+  // ══════════════════════════════════════
+  function buildMessage(){
+    const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+    const brideNick = v('brideNick'), groomNick = v('groomNick');
+
+    const lines = [];
+    lines.push('*DATA UNDANGAN PERNIKAHAN — Doffamine Card*');
+    lines.push(`No. Invoice: ${invoiceNumber}`);
+    lines.push(`Tanggal isi form: ${new Date().toLocaleString('id-ID', { dateStyle:'long', timeStyle:'short' })}`);
+    lines.push(`Bahasa form saat diisi: ${currentLang.toUpperCase()}`);
+    lines.push('');
+    lines.push('*1. Data Mempelai*');
+    lines.push(`Wanita: ${brideNick}${v('brideFull') ? ' ('+v('brideFull')+')' : ''}`);
+    if(v('brideParents')) lines.push(`Orang tua wanita: ${v('brideParents')}`);
+    lines.push(`Pria: ${groomNick}${v('groomFull') ? ' ('+v('groomFull')+')' : ''}`);
+    if(v('groomParents')) lines.push(`Orang tua pria: ${v('groomParents')}`);
+
+    const quote = v('coupleQuote'), quoteSrc = v('coupleQuoteSource');
+    if(quote){
+      lines.push('');
+      lines.push('*2. Kata Mutiara / Doa*');
+      lines.push(`"${quote}"`);
+      if(quoteSrc) lines.push(`— ${quoteSrc}`);
+    }
+
+    lines.push('');
+    lines.push('*3. Foto*');
+    const filledPhotos = photoFiles.map((f,i)=>({f, cap: photoCaptions[i], i})).filter(x=>x.f);
+    if(filledPhotos.length){
+      lines.push(`${filledPhotos.length} foto terlampir dalam file ZIP:`);
+      filledPhotos.forEach(x => lines.push(`  Foto ${x.i+1}: ${x.cap || '(tanpa keterangan)'}`));
+    } else {
+      lines.push('Belum ada foto diupload.');
+    }
+
+    let storyLines = [];
+    for(let i=1;i<=storyCount;i++){
+      if(!document.getElementById(`story-${i}`)) continue;
+      const date = v(`story-${i}-date`), title = v(`story-${i}-title`), desc = v(`story-${i}-desc`);
+      if(date || title || desc) storyLines.push(`• ${date ? date+' — ' : ''}${title || '(tanpa judul)'}${desc ? '\n  '+desc : ''}`);
+    }
+    if(storyLines.length){ lines.push(''); lines.push('*4. Cerita Cinta*'); lines.push(...storyLines); }
+
+    let eventLines = [];
+    for(let i=1;i<=eventCount;i++){
+      if(!document.getElementById(`event-${i}`)) continue;
+      const name = v(`event-${i}-name`), date = v(`event-${i}-date`), time = v(`event-${i}-time`),
+            venue = v(`event-${i}-venue`), address = v(`event-${i}-address`), map = v(`event-${i}-map`);
+      if(!name && !date && !venue) continue;
+      eventLines.push(`• ${name || '(Nama acara belum diisi)'}`);
+      if(date) eventLines.push(`  Tanggal: ${date}`);
+      if(time) eventLines.push(`  Waktu: ${time}`);
+      if(venue) eventLines.push(`  Venue: ${venue}`);
+      if(address) eventLines.push(`  Alamat: ${address}`);
+      if(map) eventLines.push(`  Maps: ${map}`);
+    }
+    if(eventLines.length){ lines.push(''); lines.push('*5. Rangkaian Acara*'); lines.push(...eventLines); }
+
+    let giftLines = [];
+    for(let i=1;i<=giftCount;i++){
+      if(!document.getElementById(`gift-${i}`)) continue;
+      const type = v(`gift-${i}-type`), name = v(`gift-${i}-name`), number = v(`gift-${i}-number`);
+      if(!type && !number) continue;
+      giftLines.push(`• ${type || 'Hadiah'}${name ? ' a.n. '+name : ''}${number ? ' — '+number : ''}`);
+    }
+    if(v('registryLink')) giftLines.push(`Wishlist: ${v('registryLink')}`);
+    if(giftLines.length){ lines.push(''); lines.push('*6. Hadiah / Amplop Digital*'); lines.push(...giftLines); }
+
+    lines.push('');
+    lines.push('*7. Info Tambahan*');
+    if(v('ig')) lines.push(`Instagram: ${v('ig')}`);
+    if(v('clientPhone')) lines.push(`No. WA klien: ${v('clientPhone')}`);
+    if(v('notes')) lines.push(`Catatan: ${v('notes')}`);
+
+    return lines.join('\n');
+  }
+
+  function extOf(name){
+    const m = /\.[^.]+$/.exec(name || '');
+    return m ? m[0] : '.jpg';
+  }
+
+  function slugify(text){
+    return (text || '').toLowerCase().trim()
+      .replace(/[^a-z0-9\s-]/g,'')
+      .replace(/\s+/g,'-')
+      .slice(0, 40);
+  }
+
+  async function buildZipBlob(message){
+    const zip = new JSZip();
+    zip.file('data-undangan.txt', message);
+    photoFiles.forEach((file, i) => {
+      if(!file) return;
+      const capSlug = slugify(photoCaptions[i]);
+      const name = capSlug ? `foto-${i+1}-${capSlug}${extOf(file.name)}` : `foto-${i+1}${extOf(file.name)}`;
+      zip.file(name, file);
+    });
+    return await zip.generateAsync({ type: 'blob' });
+  }
+
+  function triggerDownload(blob, filename){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  document.getElementById('dataForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+    const brideNick = v('brideNick'), groomNick = v('groomNick');
+
+    let hasEventDate = false;
+    for(let i=1;i<=eventCount;i++){
+      if(document.getElementById(`event-${i}`) && v(`event-${i}-date`)) hasEventDate = true;
+    }
+
+    const errBox = document.getElementById('errMsg');
+    const statusBox = document.getElementById('statusMsg');
+    if(!brideNick || !groomNick || !hasEventDate){
+      errBox.classList.add('show'); statusBox.classList.remove('show');
+      return;
+    }
+    errBox.classList.remove('show');
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    statusBox.textContent = '...';
+    statusBox.classList.add('show');
+
+    const message = buildMessage();
+    const zipName = `${invoiceNumber}-${(brideNick+'-'+groomNick).toLowerCase().replace(/[^a-z0-9]+/g,'-')}.zip`;
+
+    try {
+      const blob = await buildZipBlob(message);
+      triggerDownload(blob, zipName);
+
+      const photoList = photoFiles.filter(Boolean);
+      const canNativeShare = navigator.canShare && photoList.length && navigator.canShare({ files: photoList });
+
+      if (canNativeShare) {
+        statusBox.textContent = 'ZIP OK. Opening share menu...';
+        try {
+          await navigator.share({ files: photoList, text: message, title: 'Data Undangan Pernikahan' });
+          statusBox.textContent = '✓ Shared.';
+        } catch(shareErr){
+          statusBox.textContent = 'ZIP downloaded. Opening WhatsApp Web...';
+          window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(message)}`, '_blank');
+        }
+      } else {
+        statusBox.textContent = 'ZIP downloaded. Opening WhatsApp Web...';
+        window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(message)}`, '_blank');
+      }
+    } catch(err){
+      statusBox.textContent = 'Error: ' + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // init default language
+  applyLanguage('id');
+</script>
+</body>
+</html>
